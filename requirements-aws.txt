@@ -1,0 +1,2 @@
+# Only needed if the model is pulled from S3 at start-up (MODEL_S3_URI)
+boto3

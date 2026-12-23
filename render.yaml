@@ -1,0 +1,13 @@
+# Render Blueprint: New > Blueprint > pick this repo. Uses the Dockerfile.
+services:
+  - type: web
+    name: smart-health-prediction
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: LOG_LEVEL
+        value: INFO

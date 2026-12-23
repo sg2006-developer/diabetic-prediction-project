@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    image: smart-health-prediction:latest
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      MODEL_S3_URI: ${MODEL_S3_URI:-}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
