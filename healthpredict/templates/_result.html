@@ -1,0 +1,56 @@
+<div hidden id="field-errors" data-errors='{{ errors|tojson }}'></div>
+{% if errors.get('_body') or errors.get('_unknown') %}
+<div class="alert">{{ errors.get('_body') or errors.get('_unknown') }}</div>
+{% endif %}
+{% if result %}
+  {% set pct = result.risk_percent %}
+  <h2>Result</h2>
+  <div class="gauge-row">
+    <svg class="gauge level-{{ result.risk_level }}" viewBox="0 0 120 120" role="img"
+         aria-label="Estimated risk {{ pct }} percent">
+      <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"></circle>
+      <circle class="value" cx="60" cy="60" r="52" fill="none" stroke-width="12"
+              stroke-dasharray="{{ (326.73 * result.probability)|round(2) }} 326.73"
+              transform="rotate(-90 60 60)" stroke-linecap="round"></circle>
+      <text x="60" y="58" text-anchor="middle" class="pct">{{ pct }}%</text>
+      <text x="60" y="78" text-anchor="middle" class="sub">risk</text>
+    </svg>
+    <div>
+      <p class="badge level-{{ result.risk_level }}">{{ result.risk_level|capitalize }} risk</p>
+      <p class="verdict">{{ result.prediction }}</p>
+      <p class="muted small">Flagged when the estimated probability is at least {{ (result.threshold * 100)|round|int }}%.</p>
+    </div>
+  </div>
+
+  {% if result.top_features %}
+  <h3>What drove this estimate</h3>
+  {% set scale = (result.top_features|map(attribute='contribution')|map('abs')|max) or 1 %}
+  <ul class="drivers">
+    {% for c in result.top_features %}
+    {% set w = (50 * (c.contribution|abs) / scale)|round(1) %}
+    <li>
+      <div class="driver-head">
+        <span>{{ c.label }}{% if c.value is not none %} <span class="muted">= {{ '%g'|format(c.value) }}{% if c.imputed %} (median){% endif %}</span>{% endif %}</span>
+        <span class="{{ 'up' if c.contribution > 0 else 'down' }}">{{ '▲ raises' if c.contribution > 0 else '▼ lowers' }} risk</span>
+      </div>
+      <svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="bar-bg" x="0" y="0" width="100" height="8" rx="2"></rect>
+        <rect class="{{ 'up' if c.contribution > 0 else 'down' }}"
+              x="{{ 50 if c.contribution > 0 else 50 - w }}" y="0" width="{{ w }}" height="8"></rect>
+        <line x1="50" y1="0" x2="50" y2="8" class="mid"></line>
+      </svg>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Bars show each measurement's effect on the log-odds compared with an average patient in the training data.</p>
+  {% endif %}
+
+  {% for w in result.warnings %}<p class="note">{{ w }}</p>{% endfor %}
+{% elif not errors %}
+  <div class="empty">
+    <h2>Your result appears here</h2>
+    <p class="muted">Enter the measurements and press <strong>Predict risk</strong>. You will see the estimated probability and which measurements pushed it up or down.</p>
+  </div>
+{% elif not (errors.get('_body') or errors.get('_unknown')) %}
+  <div class="alert">Please fix the highlighted fields.</div>
+{% endif %}

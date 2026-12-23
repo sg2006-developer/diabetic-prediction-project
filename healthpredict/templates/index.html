@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Health Prediction · Diabetes risk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>Smart Health Prediction</h1>
+      <p class="tagline">Estimate diabetes risk from eight routine measurements.</p>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Patient measurements</h2>
+      <p class="muted">Fields marked <span class="req">*</span> are required. Leave the others blank if unknown.</p>
+      <form id="predict-form" method="post" action="{{ url_for('predict_form') }}" novalidate>
+        <div class="fields">
+          {% for f in features %}
+          <div class="field{% if errors.get(f.name) %} has-error{% endif %}">
+            <label for="{{ f.name }}">{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}
+              <span class="unit">{{ f.unit }}</span></label>
+            <input type="number" id="{{ f.name }}" name="{{ f.name }}" inputmode="decimal"
+                   min="{{ f.min_value|round(2) }}" max="{{ f.max_value|round(2) }}"
+                   step="{{ '1' if f.integer else 'any' }}" value="{{ values.get(f.name, '') }}"
+                   {% if f.required %}required{% endif %}
+                   aria-describedby="{{ f.name }}-help{% if errors.get(f.name) %} {{ f.name }}-err{% endif %}"
+                   {% if errors.get(f.name) %}aria-invalid="true"{% endif %}>
+            <small id="{{ f.name }}-help" class="help">{{ f.help }}</small>
+            {% if errors.get(f.name) %}<small id="{{ f.name }}-err" class="error">{{ errors[f.name] }}</small>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="actions">
+          <button type="submit" class="btn primary">Predict risk</button>
+          <button type="button" class="btn ghost" id="fill-example">Fill example</button>
+          <button type="reset" class="btn ghost">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card result-card" aria-live="polite" id="result">
+      {% include "_result.html" %}
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    {% if summary %}
+    <p>Model: {{ summary.model }} · {{ summary.rows }} unique patients (Pima Indians Diabetes data) ·
+       cross-validated ROC-AUC {{ '%.3f'|format(summary.cv_auc) }} ± {{ '%.3f'|format(summary.cv_auc_std) }}
+       · <a href="{{ url_for('model_info') }}">model details (JSON)</a></p>
+    {% endif %}
+    <p class="disclaimer">For education only. This is not a diagnosis; talk to a doctor about your results.</p>
+  </footer>
+</body>
+</html>
