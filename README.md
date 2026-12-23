@@ -3,6 +3,7 @@
 A Flask web app and JSON API that estimates diabetes risk from eight routine measurements with a
 logistic-regression model, and shows which measurements drove the estimate.
 
+<!-- CI badge: works once ci/github-actions-ci.yml is moved to .github/workflows/ci.yml (see "CI" below) -->
 [![CI](https://github.com/sg2006-developer/diabetic-prediction-project/actions/workflows/ci.yml/badge.svg)](https://github.com/sg2006-developer/diabetic-prediction-project/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![Flask](https://img.shields.io/badge/flask-3.1-lightgrey)
@@ -145,6 +146,17 @@ pytest -q        # 67 tests: validation, model, training pipeline, routes
 ruff check .
 ```
 
+### CI
+
+`ci/github-actions-ci.yml` runs ruff, retrains the model, runs pytest, then builds the Docker image and
+smoke-tests `/health` and `/api/v1/predict`. It lives outside `.github/workflows/` only because the token
+used to push this branch could not create workflow files. To turn it on:
+
+```bash
+mkdir -p .github/workflows && git mv ci/github-actions-ci.yml .github/workflows/ci.yml
+git commit -m "Enable CI" && git push   # needs a token with the `workflow` scope (gh auth refresh -s workflow)
+```
+
 ## Project structure
 
 ```
@@ -165,7 +177,7 @@ ruff check .
 ├── scripts/screenshots.py
 ├── docs/                # DEPLOYMENT.md, INTERVIEW_NOTES.md, screenshots/
 ├── wsgi.py  gunicorn.conf.py  Dockerfile  docker-compose.yml  render.yaml  Makefile
-└── .github/workflows/ci.yml
+└── ci/github-actions-ci.yml   # GitHub Actions workflow (move to .github/workflows/, see below)
 ```
 
 ## API reference
